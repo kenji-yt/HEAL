@@ -139,8 +139,10 @@ fi
 # Peak memory is the largest maximum resident set size of any job; '-' when not measured (jobs of a few seconds).
 echo "Per rule: number of jobs, wall time (total and longest job), CPU time (total) and peak memory." >> "${report}"
 printf "%-45s %5s %12s %12s %12s %14s\n" "rule" "jobs" "wall_total" "wall_max" "cpu_total" "peak_mem_MB" >> "${report}"
+# All rules of the run, including those of snake-EAGLE-RC and snake-GENESPACE
 for bench_dir in results/benchmarks/*/; do
-    [ -d "${bench_dir}" ] || continue
+    # Skip rules that did not run, and folders of jobs still running or that failed (Snakemake creates the folder when a job starts)
+    ls "${bench_dir}"*.tsv > /dev/null 2>&1 || continue
     awk -v rule="$(basename "${bench_dir}")" '
         function hms(x) { x = int(x + 0.5); return sprintf("%d:%02d:%02d", int(x / 3600), int((x % 3600) / 60), x % 60) }
         FNR == 1 { next }
